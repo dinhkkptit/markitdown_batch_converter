@@ -1,17 +1,23 @@
 # MarkItDown Batch Converter (Windows PowerShell)
 
-Batch convert many file types to Markdown using **MarkItDown**, optionally running **OCRmyPDF** first for PDFs (to add a searchable text layer).
+Batch convert many file types to **Markdown** using **MarkItDown**, with optional **OCRmyPDF** preprocessing for scanned PDFs.
 
-## Project structure
+This script mirrors directory structure, converts supported files, and writes `.md` output into an `output/` folder.
+
+## Project Structure
 
 ```
 markitdown_batch_converter/
-├─ input/                 # put your files here (can be nested)
-├─ output/                # generated .md files go here
+├─ input/                 # put files or folders here (default InputDir)
+├─ output/                # generated .md files appear here (default OutputDir)
 ├─ ToMarkdown.ps1         # batch conversion script
 ├─ PROMPT_GUIDE.md        # reusable prompt for future enhancements
 └─ .gitignore
 ```
+
+Defaults:
+- **InputDir:** `./input`
+- **OutputDir:** `./output`
 
 ## Requirements
 
@@ -21,41 +27,61 @@ python -m pip install "markitdown[all]"
 python -m pip install ocrmypdf
 ```
 
-### Optional (for OCR PDFs)
-- **Ghostscript** must be installed and `gswin64c` must be on PATH.
-- **Tesseract** must be installed if you want OCR in specific languages (e.g., `eng`, `vie`).
-  - Check: `tesseract --list-langs`
+### Ghostscript (required only if using `-OcrPdf`)
+Install Ghostscript and ensure `gswin64c` is on PATH.
 
-> If `vie` is missing, install Vietnamese language data (`vie.traineddata`) into your Tesseract `tessdata` folder.
+Verify:
+```powershell
+gswin64c --version
+```
+
+### Tesseract (optional — for OCR languages like Vietnamese)
+Check available languages:
+```powershell
+tesseract --list-langs
+```
+
+If `vie` is missing, install Vietnamese language data (`vie.traineddata`) into your Tesseract `tessdata` folder.
 
 ## Usage
 
-### Basic (recursive)
+### Basic (defaults to `input/` → `output/`)
 ```powershell
-.\ToMarkdown.ps1 -InputDir .\input -OutputDir .\output -Recurse
+.\ToMarkdown.ps1
 ```
 
-### Limit to certain extensions
+### Recursive conversion
 ```powershell
-.\ToMarkdown.ps1 -InputDir .\input -OutputDir .\output -Recurse -Extensions ".pdf,.docx,.xlsx"
+.\ToMarkdown.ps1 -Recurse
+```
+
+### OCR PDFs (recommended: skip OCR when PDF already has text)
+```powershell
+.\ToMarkdown.ps1 -Recurse -OcrPdf -OcrLang "eng+vie" -OcrMode "skip-text"
+```
+
+### Force OCR even if PDF already contains text
+```powershell
+.\ToMarkdown.ps1 -Recurse -OcrPdf -OcrMode "force-ocr"
+```
+
+### Process only specific extensions
+```powershell
+.\ToMarkdown.ps1 -Recurse -Extensions ".pdf,.docx,.xlsx"
 ```
 
 ### Enable plugins
 ```powershell
-.\ToMarkdown.ps1 -InputDir .\input -OutputDir .\output -Recurse -UsePlugins
+.\ToMarkdown.ps1 -Recurse -UsePlugins
 ```
 
-### OCR PDFs first (recommended mode: skip OCR if PDF already has text)
+### Custom input/output folders
 ```powershell
-.\ToMarkdown.ps1 -InputDir .\input -OutputDir .\output -Recurse -OcrPdf -OcrLang "eng+vie" -OcrMode "skip-text"
-```
-
-### OCR PDFs even if they already have text
-```powershell
-.\ToMarkdown.ps1 -InputDir .\input -OutputDir .\output -Recurse -OcrPdf -OcrLang "eng+vie" -OcrMode "force-ocr"
+.\ToMarkdown.ps1 -InputDir "C:\data\raw" -OutputDir "C:\data\md" -Recurse
 ```
 
 ## Notes
 
 - The script calls MarkItDown via `python -m markitdown` to avoid PATH issues on Windows Store Python installs.
-- If Ghostscript is missing, the script will skip OCR and still convert PDFs normally (where possible).
+- If Ghostscript is missing, OCR is auto-disabled with a warning and PDFs are still converted normally.
+- If OCR output isn’t created, the script falls back to the original PDF.
