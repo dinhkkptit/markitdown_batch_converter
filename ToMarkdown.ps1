@@ -1,9 +1,6 @@
 param(
-  [Parameter(Mandatory=$true)]
-  [string]$InputDir,
-
-  [Parameter(Mandatory=$true)]
-  [string]$OutputDir,
+  [string]$InputDir = ".\input",
+  [string]$OutputDir = ".\output",
 
   # Comma-separated: ".pdf,.docx,.xlsx,.pptx,.txt,.html"
   [string]$Extensions = ".pdf,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.csv,.txt,.md,.html,.htm,.json,.xml",
